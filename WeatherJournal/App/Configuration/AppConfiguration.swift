@@ -22,8 +22,11 @@ struct AppConfiguration {
             return value
         }
         return try AppConfiguration(
-            forecastURL: url(Key.forecastURL), searchURL: url(Key.searchURL),
-            attributionURL: url(Key.attributionURL), requestTimeout: AppConstants.requestTimeout)
+            forecastURL: url(Key.forecastURL),
+            searchURL: url(Key.searchURL),
+            attributionURL: url(Key.attributionURL),
+            requestTimeout: AppConstants.requestTimeout
+        )
     }
 }
 

@@ -16,8 +16,12 @@ struct PlacesView: View {
     let deviceStatus: String?
 
     init(
-        repository: PlacesRepository, search: @escaping () -> Void, select: @escaping (Place?) -> Void,
-        selectedPlaceID: Int? = nil, isDeviceSelected: Bool = true, deviceName: String? = nil,
+        repository: PlacesRepository,
+        search: @escaping () -> Void,
+        select: @escaping (Place?) -> Void,
+        selectedPlaceID: Int? = nil,
+        isDeviceSelected: Bool = true,
+        deviceName: String? = nil,
         deviceStatus: String? = nil
     ) {
         self.repository = repository
@@ -134,7 +138,8 @@ struct PlacesView: View {
 
     private var locationNote: some View {
         Text(verbatim: deviceStatus ?? (deviceName == nil ? "" : CommonText.currentLocation.string))
-            .appFont(.caption).foregroundColor(AppColor.textSecondary)
+            .appFont(.caption)
+            .foregroundColor(AppColor.textSecondary)
     }
 
     private var savedHeading: some View {
@@ -237,7 +242,8 @@ struct PlaceRow: View {
     var body: some View {
         HStack(spacing: AppSpacing.small) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: place.name).appFont(.medium)
+                Text(verbatim: place.name)
+                    .appFont(.medium)
                 if !place.region.isEmpty {
                     Text(verbatim: place.region)
                         .appFont(.caption)
@@ -260,7 +266,7 @@ struct PlaceRow: View {
 
 #if DEBUG
     @MainActor
-    private struct PlacesView_Previews: PreviewProvider {
+    struct PlacesView_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 scene(.ready).previewDisplayName("地区列表")

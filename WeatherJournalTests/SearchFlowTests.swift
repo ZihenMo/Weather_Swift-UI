@@ -21,7 +21,10 @@ final class SearchFlowTests: XCTestCase {
                     }
                 }
                 return [newPlace]
-            }, delay: 0, sleep: { _ in })
+            },
+            delay: 0,
+            sleep: { _ in }
+        )
         let oldRequest = try XCTUnwrap(model.search("old", language: "en"))
         await fulfillment(of: [started], timeout: 2)
         let newRequest = try XCTUnwrap(model.search("new", language: "en"))
@@ -42,7 +45,10 @@ final class SearchFlowTests: XCTestCase {
                     pending = $0
                     started.fulfill()
                 }
-            }, delay: 0, sleep: { _ in })
+            },
+            delay: 0,
+            sleep: { _ in }
+        )
         let request = try XCTUnwrap(model.search("old", language: "en"))
         await fulfillment(of: [started], timeout: 2)
         model.search("  ", language: "en")

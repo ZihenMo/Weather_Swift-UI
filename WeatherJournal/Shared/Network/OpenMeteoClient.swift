@@ -29,8 +29,11 @@ struct OpenMeteoClient {
             throw NetworkFailure.invalidURL
         }
         components.queryItems = (components.queryItems ?? []) + query
-        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(
-            of: NetworkContract.plus, with: NetworkContract.encodedPlus)
+        components.percentEncodedQuery = components.percentEncodedQuery?
+            .replacingOccurrences(
+                of: NetworkContract.plus,
+                with: NetworkContract.encodedPlus
+            )
         guard let url = components.url else { throw NetworkFailure.invalidURL }
 
         do {

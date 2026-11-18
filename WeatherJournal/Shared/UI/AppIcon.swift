@@ -20,7 +20,9 @@ struct AppIcon: View {
     }
 
     var body: some View {
-        Image(name.rawValue).renderingMode(.template).resizable().scaledToFit()
+        Image(name.rawValue).renderingMode(.template)
+            .resizable()
+            .scaledToFit()
             .frame(width: size.rawValue, height: size.rawValue).accessibilityHidden(true)
     }
 }
@@ -28,14 +30,15 @@ struct AppIcon: View {
 enum AppSymbol { static let clear = "xmark.circle.fill" }
 
 #if DEBUG
-    private struct AppIcon_Previews: PreviewProvider {
+    struct AppIcon_Previews: PreviewProvider {
         static var previews: some View {
             HStack(spacing: AppSpacing.large) {
                 AppIcon(name: .back, size: .small)
                 AppIcon(name: .places)
                 AppIcon(name: .search)
             }
-            .foregroundColor(AppColor.accent).padding(AppSpacing.large)
+            .foregroundColor(AppColor.accent)
+            .padding(AppSpacing.large)
             .journalPreview().previewLayout(.sizeThatFits).previewDisplayName("通用图标")
         }
     }

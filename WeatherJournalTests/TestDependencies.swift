@@ -43,40 +43,64 @@ enum TestDependencies {
         read: { try Data(contentsOf: $0) },
         write: { data, url in
             try FileManager.default.createDirectory(
-                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                at: url.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
             try data.write(to: url, options: .atomic)
         },
-        copy: { try FileManager.default.copyItem(at: $0, to: $1) })
+        copy: { try FileManager.default.copyItem(at: $0, to: $1) }
+    )
 
     static func placeStore(_ directory: URL) -> SavedPlacesStore {
         SavedPlacesStore(
-            file: directory.appendingPathComponent(PlacesContract.fileName), files: files,
-            backupID: { UUID().uuidString })
+            file: directory.appendingPathComponent(PlacesContract.fileName),
+            files: files,
+            backupID: { UUID().uuidString }
+        )
     }
 
     static func weather(_ fetch: @escaping (Coordinates) async throws -> ForecastResponse) -> WeatherRepository {
         WeatherRepository(
-            fetch: fetch, cache: MemoryForecastStore(), policy: policy, now: { now }, diagnostics: .silent)
+            fetch: fetch,
+            cache: MemoryForecastStore(),
+            policy: policy,
+            now: { now },
+            diagnostics: .silent
+        )
     }
 
     static func places(
-        store: PlaceStore, acquire: @escaping () async throws -> Coordinates = { throw LocationProblem.unavailable },
+        store: PlaceStore,
+        acquire: @escaping () async throws -> Coordinates = { throw LocationProblem.unavailable },
         resolve: @escaping (Coordinates, String) async -> String? = { _, _ in nil },
         find: @escaping (String, String) async throws -> [Place] = { _, _ in [] }
     ) -> PlacesRepository {
         PlacesRepository(
-            store: store, acquire: acquire, resolve: resolve, find: find,
-            policy: .standard, now: { now }, diagnostics: .silent)
+            store: store,
+            acquire: acquire,
+            resolve: resolve,
+            find: find,
+            policy: .standard,
+            now: { now },
+            diagnostics: .silent
+        )
     }
 
     static func model(
-        target: WeatherTarget, weather: WeatherRepository, locate: @escaping (Bool) async throws -> Coordinates,
+        target: WeatherTarget,
+        weather: WeatherRepository,
+        locate: @escaping (Bool) async throws -> Coordinates,
         cachedName: @escaping @MainActor (Coordinates, String) -> String?,
         lookup: @escaping (Coordinates, String) async -> String?
     ) -> WeatherViewModel {
         WeatherViewModel(
-            target: target, weather: weather, locate: locate, cachedName: cachedName, lookup: lookup,
-            policy: policy, now: { now }, sleep: { _ in throw CancellationError() })
+            target: target,
+            weather: weather,
+            deviceLocation: TestDeviceLocation(acquire: locate, cached: cachedName, lookup: lookup),
+            policy: policy,
+            now: { now },
+            sleep: { _ in throw CancellationError() }
+        )
     }
 
     static func response(temperature: Int = 20) throws -> ForecastResponse {
@@ -87,4 +111,17 @@ enum TestDependencies {
             """
         return try JSONDecoder().decode(ForecastResponse.self, from: Data(json.utf8))
     }
+}
+
+@MainActor
+struct TestDeviceLocation: WeatherDeviceLocation {
+    var status: () -> LocationAuthorization = { .authorized }
+    var acquire: (Bool) async throws -> Coordinates = { _ in throw LocationProblem.unavailable }
+    var cached: @MainActor (Coordinates, String) -> String? = { _, _ in nil }
+    var lookup: (Coordinates, String) async -> String? = { _, _ in nil }
+
+    func locationAuthorization() -> LocationAuthorization { status() }
+    func currentPoint(refresh: Bool) async throws -> Coordinates { try await acquire(refresh) }
+    func cachedName(at point: Coordinates, language: String) -> String? { cached(point, language) }
+    func name(at point: Coordinates, language: String) async -> String? { await lookup(point, language) }
 }

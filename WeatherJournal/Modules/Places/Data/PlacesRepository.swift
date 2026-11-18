@@ -45,11 +45,15 @@ final class PlacesRepository: ObservableObject {
     private var mutations: [Mutation] = []
     private var revision = 0
 
+    /// 注入收藏存储、定位、地名解析和搜索能力，统一管理这些能力产生的会话状态。
     init(
-        store: PlaceStore, acquire: @escaping () async throws -> Coordinates,
+        store: PlaceStore,
+        acquire: @escaping () async throws -> Coordinates,
         resolve: @escaping (Coordinates, String) async -> String?,
         find: @escaping (String, String) async throws -> [Place],
-        policy: PlacesPolicy, now: @escaping () -> Date, diagnostics: DiagnosticSink,
+        policy: PlacesPolicy,
+        now: @escaping () -> Date,
+        diagnostics: DiagnosticSink,
         authorization: @escaping () -> LocationAuthorization = { .authorized }
     ) {
         self.store = store
@@ -62,6 +66,7 @@ final class PlacesRepository: ObservableObject {
         self.authorization = authorization
     }
 
+    /// 共享进行中的读盘任务；载入并去重后，按顺序重放尚未落盘的会话操作。
     func restore() async throws {
         if let restoring { return try await restoring.value }
         guard recovery != .ready, recovery != .loading else { return }
@@ -87,6 +92,7 @@ final class PlacesRepository: ObservableObject {
         try await task.value
     }
 
+    /// 首次添加前尝试恢复收藏，按来源 ID 去重，并报告已保存或仅在本次会话生效。
     func add(_ place: Place) async -> SaveResult {
         if recovery == .notLoaded {
             do { try await restore() } catch {
@@ -99,12 +105,14 @@ final class PlacesRepository: ObservableObject {
         return await persist() ? .saved : .sessionOnly
     }
 
+    /// 立即从会话列表移除该 ID 并记录操作，使删除在之后恢复旧文件时仍然生效。
     func remove(_ id: Int) async -> Bool {
         saved.removeAll { $0.id == id }
         record(.remove(id))
         return await persist()
     }
 
+    /// 收藏已恢复时重试写入；否则先重试读取原文件，再合并会话变更。
     func retryPersistence() async {
         if recovery == .ready {
             _ = await persist()
@@ -137,12 +145,14 @@ final class PlacesRepository: ObservableObject {
         }
     }
 
+    /// 为会话操作分配递增版本，加入待保存队列并标记列表未保存。
     private func record(_ change: Change) {
         revision += 1
         mutations.append(Mutation(revision: revision, change: change))
         persistence = .unsaved
     }
 
+    /// 对磁盘列表按发生顺序重放会话操作，添加时仍按来源 ID 去重。
     private func apply(_ pending: [Mutation], to initial: [Place]) -> [Place] {
         var result = initial
         for mutation in pending {
@@ -155,6 +165,7 @@ final class PlacesRepository: ObservableObject {
         return result
     }
 
+    /// 仅在恢复成功后提交当前列表，避免用会话数据覆盖尚未读出的原文件。
     private func persist() async -> Bool {
         guard recovery == .ready else {
             persistence = .unsaved
@@ -188,6 +199,7 @@ final class PlacesRepository: ObservableObject {
         return await write.value
     }
 
+    /// 授权后可复用会话坐标；需要取位时与并发调用共享任务，并在结果返回时复查权限。
     func currentPoint(refresh: Bool) async throws -> Coordinates {
         let permission = authorization()
         if permission != .authorized { device = nil }
@@ -210,6 +222,7 @@ final class PlacesRepository: ObservableObject {
         return try await task.value
     }
 
+    /// 取位结束后重新校验授权，未获权时清掉会话坐标并区分拒绝和不可用。
     private func requireLocationPermission() throws {
         let permission = authorization()
         guard permission == .authorized else {
@@ -218,10 +231,12 @@ final class PlacesRepository: ObservableObject {
         }
     }
 
+    /// 按坐标和语言同步读取已有地名，供页面首次展示。
     func cachedName(at point: Coordinates, language: String) -> String? {
         names[NameKey(point: point, language: language)]?.value
     }
 
+    /// 按坐标和语言合并地名请求，短期缓存失败结果，并在超出容量时淘汰最早的条目。
     func name(at point: Coordinates, language: String) async -> String? {
         let key = NameKey(point: point, language: language)
         if let entry = names[key],

@@ -11,9 +11,14 @@ struct PlacesPolicy {
     let failedNameRetryInterval: TimeInterval
 
     static let standard = PlacesPolicy(
-        locationTimeoutNanoseconds: 12_000_000_000, locationRetryNanoseconds: 1_000_000_000, maximumLocationAge: 60,
-        locationAccuracy: kCLLocationAccuracyHundredMeters, searchDelayNanoseconds: 250_000_000,
-        nameCacheCapacity: 128, failedNameRetryInterval: 60)
+        locationTimeoutNanoseconds: 12_000_000_000,
+        locationRetryNanoseconds: 1_000_000_000,
+        maximumLocationAge: 60,
+        locationAccuracy: kCLLocationAccuracyHundredMeters,
+        searchDelayNanoseconds: 250_000_000,
+        nameCacheCapacity: 128,
+        failedNameRetryInterval: 60
+    )
 }
 
 enum PlacesContract {

@@ -5,11 +5,26 @@
     @MainActor
     enum AppPreviewData {
         static func dependencies() -> AppDependencies {
-            AppDependencies(
-                places: PlacesPreviewData.repository(), weather: WeatherPreviewData.repository(),
+            let places = PlacesPreviewData.repository()
+            let weather = WeatherPreviewData.repository()
+            return AppDependencies(
+                places: places,
+                weather: weather,
                 session: SessionRepository(store: PreviewSelectionStore(), diagnostics: .silent),
-                attributionURL: WeatherPreviewData.attributionURL, weatherPolicy: .standard, placesPolicy: .standard,
-                now: { [now = WeatherPreviewData.now] in now }, sleep: { try await Task.sleep(nanoseconds: $0) })
+                attributionURL: WeatherPreviewData.attributionURL,
+                weatherPolicy: .standard,
+                placesPolicy: .standard,
+                sleep: { try await Task.sleep(nanoseconds: $0) },
+                previewWeatherModel: { target in
+                    WeatherViewModel(
+                        target: target,
+                        weather: weather,
+                        deviceLocation: places,
+                        policy: .standard,
+                        now: { WeatherPreviewData.now }
+                    )
+                }
+            )
         }
     }
 

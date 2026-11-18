@@ -19,7 +19,8 @@ enum WeatherText {
     static let permissionUnknown = LocalizedText(key: "Tap Refresh to allow location, or choose a region.")
     static let enableLocation = LocalizedText(key: "Enable location access")
     static let settingsExplanation = LocalizedText(
-        key: "Allow location access while using Weather in App Settings, or choose a region manually.")
+        key: "Allow location access while using Weather in App Settings, or choose a region manually."
+    )
     static let openSettings = LocalizedText(key: "Open Settings")
     static let notNow = LocalizedText(key: "Not now")
     static let retryLocation = LocalizedText(key: "Retry location")

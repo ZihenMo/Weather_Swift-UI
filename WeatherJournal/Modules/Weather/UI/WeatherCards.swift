@@ -36,7 +36,8 @@ struct WeatherCard: View {
         .padding(.horizontal, 20)
         .padding(.vertical, AppSpacing.large)
         .frame(
-            maxWidth: .infinity, minHeight: isPreview ? 180 : 205,
+            maxWidth: .infinity,
+            minHeight: isPreview ? 180 : 205,
             alignment: .leading
         )
         .background { artwork }
@@ -81,24 +82,32 @@ struct WeatherCard: View {
         let high = WeatherText.highValue.format(WeatherPresentation.degrees(forecast.days.first?.high))
         let low = WeatherText.lowValue.format(WeatherPresentation.degrees(forecast.days.first?.low))
         return Text(verbatim: high + WeatherFormat.extremesSeparator + low)
-            .appFont(.caption).monospacedDigit()
+            .appFont(.caption)
+            .monospacedDigit()
     }
 
     private var artwork: some View {
         GeometryReader { frame in
-            Image(decorative: WeatherAsset.harbour).resizable().scaledToFill()
+            Image(decorative: WeatherAsset.harbour)
+                .resizable().scaledToFill()
                 .frame(width: frame.size.width, height: frame.size.height).clipped()
                 .background(Color(red: 76 / 255, green: 129 / 255, blue: 158 / 255))
                 .overlay {
                     LinearGradient(
                         gradient: Gradient(stops: [
                             .init(
-                                color: Color(red: 29 / 255, green: 66 / 255, blue: 93 / 255).opacity(0.82), location: 0),
+                                color: Color(red: 29 / 255, green: 66 / 255, blue: 93 / 255).opacity(0.82),
+                                location: 0
+                            ),
                             .init(
                                 color: Color(red: 30 / 255, green: 69 / 255, blue: 95 / 255).opacity(0.33),
-                                location: 0.48),
+                                location: 0.48
+                            ),
                             .init(color: .clear, location: 0.8),
-                        ]), startPoint: .leading, endPoint: .trailing)
+                        ]),
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
                 }
         }
     }
@@ -141,7 +150,9 @@ struct ForecastWeek: View {
         Button {
             select(day)
         } label: {
-            rowContent(day).monospacedDigit().foregroundColor(AppColor.textPrimary)
+            rowContent(day)
+                .monospacedDigit()
+                .foregroundColor(AppColor.textPrimary)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityIdentifier(WeatherIdentifier.day(day.date))
@@ -165,14 +176,27 @@ struct ForecastWeek: View {
         let available = max(0, width - 16 - gap * 3)
         let unit = available / (1.08 + 0.85 + 1.1)
         return HStack(spacing: gap) {
-            dateLabel(day).lineLimit(1).minimumScaleFactor(0.8).frame(
-                width: unit * 1.08, alignment: .leading)
-            condition(day).lineLimit(1).minimumScaleFactor(0.8).frame(
-                width: unit * 0.85, alignment: .leading)
-            temperatureRange(day).lineLimit(1).minimumScaleFactor(0.8).frame(
-                width: unit * 1.1, alignment: .trailing)
+            dateLabel(day)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(
+                    width: unit * 1.08,
+                    alignment: .leading
+                )
+            condition(day)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(
+                    width: unit * 0.85,
+                    alignment: .leading
+                )
+            temperatureRange(day)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(
+                    width: unit * 1.1,
+                    alignment: .trailing
+                )
             AppIcon(name: .forward, size: .small)
-                .foregroundColor(AppColor.textSecondary).frame(width: 16)
+                .foregroundColor(AppColor.textSecondary)
+                .frame(width: 16)
         }
         .frame(height: rowHeight)
     }
@@ -197,7 +221,8 @@ struct ForecastWeek: View {
         let condition = WeatherPresentation.condition(day.code, daylight: .day)
         return HStack(spacing: AppSpacing.xSmall) {
             WeatherArt(name: condition.art, size: 28)
-            Text(condition.label.value).appFont(.caption)
+            Text(condition.label.value)
+                .appFont(.caption)
         }
     }
 
@@ -227,15 +252,18 @@ private struct TemperatureRange: View {
             let span = CGFloat((high - low) / (maximum - minimum)) * frame.size.width
             Capsule().fill(AppColor.fill)
                 .overlay(alignment: .leading) {
-                    Capsule().fill(
-                        LinearGradient(
-                            colors: [
-                                Color(red: 115 / 255, green: 175 / 255, blue: 191 / 255),
-                                Color(red: 240 / 255, green: 189 / 255, blue: 105 / 255),
-                            ],
-                            startPoint: .leading, endPoint: .trailing)
-                    )
-                    .frame(width: max(2, span)).offset(x: start)
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color(red: 115 / 255, green: 175 / 255, blue: 191 / 255),
+                                    Color(red: 240 / 255, green: 189 / 255, blue: 105 / 255),
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: max(2, span)).offset(x: start)
                 }
                 .clipShape(Capsule())
         }
@@ -253,17 +281,25 @@ struct WeatherMetrics: View {
     var body: some View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: AppSpacing.small) {
             metric(
-                WeatherText.feelsLike.value, art: WeatherAsset.thermometer,
-                value: WeatherPresentation.degrees(forecast.feelsLike))
+                WeatherText.feelsLike.value,
+                art: WeatherAsset.thermometer,
+                value: WeatherPresentation.degrees(forecast.feelsLike)
+            )
             metric(
-                WeatherText.humidity.value, art: WeatherAsset.humidity,
-                value: WeatherPresentation.metric(forecast.humidity, unit: WeatherFormat.percent))
+                WeatherText.humidity.value,
+                art: WeatherAsset.humidity,
+                value: WeatherPresentation.metric(forecast.humidity, unit: WeatherFormat.percent)
+            )
             metric(
-                WeatherText.wind.value, art: WeatherAsset.wind,
-                value: WeatherPresentation.metric(forecast.wind, unit: WeatherFormat.windUnit))
+                WeatherText.wind.value,
+                art: WeatherAsset.wind,
+                value: WeatherPresentation.metric(forecast.wind, unit: WeatherFormat.windUnit)
+            )
             metric(
-                WeatherText.sunset.value, art: WeatherAsset.sunset,
-                value: forecast.days.first?.sunset?.clock ?? WeatherFormat.unavailable)
+                WeatherText.sunset.value,
+                art: WeatherAsset.sunset,
+                value: forecast.days.first?.sunset?.clock ?? WeatherFormat.unavailable
+            )
         }
     }
 
@@ -272,12 +308,15 @@ struct WeatherMetrics: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: AppSpacing.xSmall) {
                     WeatherArt(name: art, size: 16)
-                    Text(title).appFont(.caption)
+                    Text(title)
+                        .appFont(.caption)
                         .foregroundColor(AppColor.textSecondary)
                 }
-                Text(verbatim: value).font(.system(size: metricSize, weight: .medium)).monospacedDigit()
+                Text(verbatim: value).font(.system(size: metricSize, weight: .medium))
+                    .monospacedDigit()
             }
-            .padding(AppSpacing.medium).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(AppSpacing.medium)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }
@@ -291,22 +330,28 @@ struct WeatherMetrics: View {
 
 #if DEBUG
     @MainActor
-    private struct WeatherCards_Previews: PreviewProvider {
+    struct WeatherCards_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 WeatherCard(
-                    name: WeatherPreviewData.name, region: WeatherPreviewData.region,
-                    forecast: WeatherPreviewData.forecast, isDevice: true
-                ).previewDisplayName("当前天气卡")
+                    name: WeatherPreviewData.name,
+                    region: WeatherPreviewData.region,
+                    forecast: WeatherPreviewData.forecast,
+                    isDevice: true
+                )
+                .previewDisplayName("当前天气卡")
                 ForecastWeek(
-                    days: WeatherPreviewData.forecast.days, today: WeatherPreviewData.forecast.time?.date,
+                    days: WeatherPreviewData.forecast.days,
+                    today: WeatherPreviewData.forecast.time?.date,
                     select: { _ in }
-                ).previewDisplayName("七日预报")
+                )
+                .previewDisplayName("七日预报")
                 WeatherMetrics(forecast: WeatherPreviewData.forecast).previewDisplayName("天气指标")
                 WeatherMetrics(forecast: WeatherPreviewData.forecast)
                     .environment(\.dynamicTypeSize, .accessibility3).previewDisplayName("天气指标 · 大字号")
             }
-            .padding(AppSpacing.large).frame(width: JournalPreview.contentWidth)
+            .padding(AppSpacing.large)
+            .frame(width: JournalPreview.contentWidth)
             .journalPreview().previewLayout(.sizeThatFits)
         }
     }

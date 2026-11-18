@@ -1,5 +1,7 @@
 {
     "version": 1,
     "indentation": { "spaces": 4 },
-    "lineLength": 120
+    "lineLength": 120,
+    "lineBreakBeforeEachArgument": true,
+    "lineBreakAroundMultilineExpressionChainComponents": true
 }

@@ -17,7 +17,8 @@ final class PlaceSearchModel: ObservableObject {
     private var request: Task<Void, Never>?
 
     init(
-        find: @escaping (String, String) async throws -> [Place], delay: UInt64,
+        find: @escaping (String, String) async throws -> [Place],
+        delay: UInt64,
         sleep: @escaping (UInt64) async throws -> Void
     ) {
         self.find = find

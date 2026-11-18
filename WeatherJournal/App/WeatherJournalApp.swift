@@ -8,6 +8,7 @@ struct WeatherJournalApp: App {
 
     init() {
         #if DEBUG
+            // 单元测试开关，防止测试启动 App 时顺带触发网络、定位或文件读写流程。
             if ProcessInfo.processInfo.environment[AppConstants.disableLiveServices] == AppConstants.enabledFlag {
                 dependencies = nil
                 return

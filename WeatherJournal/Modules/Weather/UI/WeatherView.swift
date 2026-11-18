@@ -30,7 +30,8 @@ struct WeatherView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Color.clear.frame(height: 0).id(WeatherIdentifier.top)
+            Color.clear.frame(height: 0)
+                .id(WeatherIdentifier.top)
             if let forecast = model.forecast {
                 forecastContent(forecast)
             } else {
@@ -44,20 +45,26 @@ struct WeatherView: View {
 
     @ViewBuilder private func forecastContent(_ forecast: Forecast) -> some View {
         WeatherCard(
-            name: displayName, region: region, forecast: forecast, isPreview: isPreview,
-            isDevice: model.target == .device)
+            name: displayName,
+            region: region,
+            forecast: forecast,
+            isPreview: isPreview,
+            isDevice: model.target == .device
+        )
         if !isPreview {
             updateInformation(forecast)
             updateStatus
         }
         if let openDay {
             AppSectionTitle(WeatherText.week.value, icon: .calendar)
-                .padding(.top, AppSpacing.large).padding(.bottom, AppSpacing.small)
+                .padding(.top, AppSpacing.large)
+                .padding(.bottom, AppSpacing.small)
             ForecastWeek(days: forecast.days, today: forecast.time?.date) { openDay(displayName, forecast, $0) }
         }
         if !isPreview {
             AppSectionTitle(WeatherText.details.value)
-                .padding(.top, AppSpacing.large).padding(.bottom, AppSpacing.small)
+                .padding(.top, AppSpacing.large)
+                .padding(.bottom, AppSpacing.small)
         }
         WeatherMetrics(forecast: forecast)
             .padding(.top, isPreview ? AppSpacing.medium : 0)
@@ -98,7 +105,8 @@ struct WeatherView: View {
                 statusActions
             }
             .multilineTextAlignment(.center)
-            .padding(.vertical, 48).padding(.horizontal, AppSpacing.medium)
+            .padding(.vertical, 48)
+            .padding(.horizontal, AppSpacing.medium)
             .frame(maxWidth: .infinity)
         }
     }
@@ -127,7 +135,8 @@ struct WeatherView: View {
     @ViewBuilder private var recoveryAction: some View {
         switch model.phase {
         case .awaitingPermission:
-            Button(WeatherText.refresh.value, action: model.refresh).buttonStyle(AppButtonStyle(.secondary))
+            Button(WeatherText.refresh.value, action: model.refresh)
+                .buttonStyle(AppButtonStyle(.secondary))
         case .failed(.denied):
             if let requestLocationSettings {
                 Button(WeatherText.openSettings.value, action: requestLocationSettings)
@@ -196,7 +205,7 @@ struct WeatherView: View {
 
 #if DEBUG
     @MainActor
-    private struct WeatherView_Previews: PreviewProvider {
+    struct WeatherView_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 WeatherPreviewScene(.ready).previewDisplayName("天气 · 正常")

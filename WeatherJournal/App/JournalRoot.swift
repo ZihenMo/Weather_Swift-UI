@@ -49,8 +49,10 @@ struct JournalRoot: View {
     @ViewBuilder private var homeContent: some View {
         if initialized {
             WeatherView(
-                model: home, attributionURL: dependencies.attributionURL,
-                openPlaces: { route = .places }, openDay: { route = .day($0, $1, $2) },
+                model: home,
+                attributionURL: dependencies.attributionURL,
+                openPlaces: { route = .places },
+                openDay: { route = .day($0, $1, $2) },
                 requestLocationSettings: { showsSettings = true }
             )
             .safeAreaInset(edge: .bottom) { PlacesPersistenceNotice(repository: dependencies.places) }
@@ -149,9 +151,13 @@ private struct PlacesFlow: View {
     var body: some View {
         ZStack {
             PlacesView(
-                repository: dependencies.places, search: { searching = true }, select: select,
-                selectedPlaceID: selectedPlaceID, isDeviceSelected: home.target == .device,
-                deviceName: deviceName, deviceStatus: deviceStatus
+                repository: dependencies.places,
+                search: { searching = true },
+                select: select,
+                selectedPlaceID: selectedPlaceID,
+                isDeviceSelected: home.target == .device,
+                deviceName: deviceName,
+                deviceStatus: deviceStatus
             )
             .accessibilityHidden(searching)
             .allowsHitTesting(!searching)
@@ -197,15 +203,21 @@ private struct SearchFlow: View {
         ZStack {
             AppPanel(close: close) {
                 PlaceSearchView(
-                    find: dependencies.places.find, delay: dependencies.placesPolicy.searchDelayNanoseconds,
-                    sleep: dependencies.sleep, preview: { candidate = $0 }, close: close)
+                    find: dependencies.places.find,
+                    delay: dependencies.placesPolicy.searchDelayNanoseconds,
+                    sleep: dependencies.sleep,
+                    preview: { candidate = $0 },
+                    close: close
+                )
             }
             .accessibilityHidden(candidate != nil)
             .allowsHitTesting(candidate == nil)
             if let place = candidate {
                 AppPanel(close: closeCandidate, allowsDismiss: !adding) {
                     CandidateScreen(
-                        dependencies: dependencies, place: place, close: closeCandidate,
+                        dependencies: dependencies,
+                        place: place,
+                        close: closeCandidate,
                         added: { _ in finishAdding(place) },
                         savingChanged: { adding = $0 }
                     )
@@ -232,8 +244,11 @@ private struct CandidateScreen: View {
     let added: (PlacesRepository.SaveResult) -> Void
     let savingChanged: (Bool) -> Void
     init(
-        dependencies: AppDependencies, place: Place, close: @escaping () -> Void,
-        added: @escaping (PlacesRepository.SaveResult) -> Void, savingChanged: @escaping (Bool) -> Void
+        dependencies: AppDependencies,
+        place: Place,
+        close: @escaping () -> Void,
+        added: @escaping (PlacesRepository.SaveResult) -> Void,
+        savingChanged: @escaping (Bool) -> Void
     ) {
         self.dependencies = dependencies
         self.place = place
@@ -245,7 +260,10 @@ private struct CandidateScreen: View {
 
     var body: some View {
         PlacePreviewView(
-            repository: dependencies.places, place: place, close: close, added: added,
+            repository: dependencies.places,
+            place: place,
+            close: close,
+            added: added,
             savingChanged: savingChanged
         ) {
             WeatherView(model: weather, isPreview: true, attributionURL: dependencies.attributionURL)
@@ -270,7 +288,7 @@ private struct DestinationLink<Item, Destination: View>: View {
 
 #if DEBUG
     @MainActor
-    private struct JournalRoot_Previews: PreviewProvider {
+    struct JournalRoot_Previews: PreviewProvider {
         static var previews: some View {
             JournalRoot(dependencies: AppPreviewData.dependencies())
                 .journalPreview()

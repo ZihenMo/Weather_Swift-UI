@@ -101,12 +101,20 @@ final class AutomaticRefreshTests: XCTestCase {
         -> WeatherViewModel
     {
         let weather = WeatherRepository(
-            fetch: requests.fetch, cache: MemoryForecastStore(), policy: .standard,
-            now: { clock.now }, diagnostics: .silent)
+            fetch: requests.fetch,
+            cache: MemoryForecastStore(),
+            policy: .standard,
+            now: { clock.now },
+            diagnostics: .silent
+        )
         return WeatherViewModel(
-            target: .place(name: "Region", region: "", point: point), weather: weather,
-            locate: { _ in throw LocationProblem.unavailable }, cachedName: { _, _ in nil },
-            lookup: { _, _ in nil }, policy: .standard, now: { clock.now }, sleep: sleeper.sleep)
+            target: .place(name: "Region", region: "", point: point),
+            weather: weather,
+            deviceLocation: TestDeviceLocation(),
+            policy: .standard,
+            now: { clock.now },
+            sleep: sleeper.sleep
+        )
     }
 }
 
@@ -152,7 +160,8 @@ private actor RefreshTestSleeper {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                 waits[id] = Wait(
                     deadline: clock.now.addingTimeInterval(Double(nanoseconds) / 1_000_000_000),
-                    continuation: continuation)
+                    continuation: continuation
+                )
                 if nanoseconds <= intervalNanoseconds {
                     intervalObserver?.fulfill()
                     intervalObserver = nil

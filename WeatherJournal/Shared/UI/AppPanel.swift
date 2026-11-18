@@ -53,15 +53,19 @@ struct AppPanel<Content: View>: View {
             geometry.size.height,
             max(
                 480,
-                geometry.size.height * 0.68))
+                geometry.size.height * 0.68
+            )
+        )
     }
 }
 
 #if DEBUG
-    private struct AppPanel_Previews: PreviewProvider {
+    struct AppPanel_Previews: PreviewProvider {
         static var previews: some View {
             AppPanel(close: {}) {
-                Text(CommonText.choosePlace.value).appFont(.medium).padding(AppSpacing.large)
+                Text(CommonText.choosePlace.value)
+                    .appFont(.medium)
+                    .padding(AppSpacing.large)
             }
             .journalPreview()
             .previewDisplayName("底部浮层")

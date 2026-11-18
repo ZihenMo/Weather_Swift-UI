@@ -19,7 +19,8 @@ struct ForecastAPI {
                 ),
                 URLQueryItem(name: WeatherContract.Query.daily, value: WeatherContract.dailyFields),
                 URLQueryItem(name: WeatherContract.Query.hourly, value: WeatherContract.hourlyFields),
-            ])
+            ]
+        )
     }
 }
 

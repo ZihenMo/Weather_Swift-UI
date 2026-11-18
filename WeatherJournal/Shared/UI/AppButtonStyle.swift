@@ -34,7 +34,7 @@ struct AppButtonStyle: ButtonStyle {
 }
 
 #if DEBUG
-    private struct AppButtonStyle_Previews: PreviewProvider {
+    struct AppButtonStyle_Previews: PreviewProvider {
         static var previews: some View {
             VStack(spacing: AppSpacing.medium) {
                 Button(CommonText.choosePlace.value) {}.buttonStyle(AppButtonStyle(.primary))

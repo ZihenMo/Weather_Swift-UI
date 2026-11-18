@@ -44,7 +44,10 @@ final class PlacesPersistenceTests: XCTestCase {
 
     private func repository(_ directory: URL) -> PlacesRepository {
         TestDependencies.places(
-            store: TestDependencies.placeStore(directory), acquire: { throw LocationProblem.unavailable },
-            resolve: { _, _ in nil }, find: { _, _ in [] })
+            store: TestDependencies.placeStore(directory),
+            acquire: { throw LocationProblem.unavailable },
+            resolve: { _, _ in nil },
+            find: { _, _ in [] }
+        )
     }
 }

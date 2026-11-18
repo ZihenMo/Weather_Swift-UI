@@ -41,11 +41,12 @@ private struct AppFontModifier: ViewModifier {
 }
 
 #if DEBUG
-    private struct AppFont_Previews: PreviewProvider {
+    struct AppFont_Previews: PreviewProvider {
         static var previews: some View {
             VStack(alignment: .leading, spacing: AppSpacing.medium) {
                 ForEach(AppFont.allCases, id: \.self) { font in
-                    Text(CommonText.currentLocation.value).appFont(font)
+                    Text(CommonText.currentLocation.value)
+                        .appFont(font)
                 }
             }
             .padding(AppSpacing.large).journalPreview().previewLayout(.sizeThatFits)

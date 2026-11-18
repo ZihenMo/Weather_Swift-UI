@@ -13,7 +13,8 @@ struct AppSectionTitle: View {
     var body: some View {
         HStack(spacing: AppSpacing.xSmall) {
             if let icon { AppIcon(name: icon) }
-            Text(title).appFont(.title, weight: .semibold)
+            Text(title)
+                .appFont(.title, weight: .semibold)
         }
         .foregroundColor(AppColor.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
@@ -21,7 +22,7 @@ struct AppSectionTitle: View {
 }
 
 #if DEBUG
-    private struct AppSectionTitle_Previews: PreviewProvider {
+    struct AppSectionTitle_Previews: PreviewProvider {
         static var previews: some View {
             AppSectionTitle(CommonText.currentLocation.value, icon: .location)
                 .padding(AppSpacing.large).journalPreview().previewLayout(.sizeThatFits)

@@ -15,11 +15,17 @@ final class LocationAuthorizationTests: XCTestCase {
         let response = try TestDependencies.response()
         let requests = AuthorizationForecastStub(response: response)
         let snapshot = ForecastSnapshot(
-            point: point, forecast: try WeatherRepository.map(response),
-            fetchedAt: TestDependencies.now)
+            point: point,
+            forecast: try WeatherRepository.map(response),
+            fetchedAt: TestDependencies.now
+        )
         let weather = WeatherRepository(
-            fetch: requests.fetch, cache: MemoryForecastStore([snapshot]),
-            policy: .standard, now: { TestDependencies.now }, diagnostics: .silent)
+            fetch: requests.fetch,
+            cache: MemoryForecastStore([snapshot]),
+            policy: .standard,
+            now: { TestDependencies.now },
+            diagnostics: .silent
+        )
         let model = makeModel(weather: weather, access: access)
         await model.load(.device, language: "en").value
         XCTAssertEqual(model.phase, .ready)
@@ -134,10 +140,15 @@ final class LocationAuthorizationTests: XCTestCase {
     func testPlacesRepositoryRejectsCachedCoordinateAfterRevocation() async throws {
         let access = LocationAccessStub(point: point)
         let places = PlacesRepository(
-            store: MemoryPlaceStore(), acquire: { try await access.acquire(refresh: false) },
-            resolve: { _, _ in nil }, find: { _, _ in [] }, policy: .standard,
-            now: { TestDependencies.now }, diagnostics: .silent,
-            authorization: { access.status })
+            store: MemoryPlaceStore(),
+            acquire: { try await access.acquire(refresh: false) },
+            resolve: { _, _ in nil },
+            find: { _, _ in [] },
+            policy: .standard,
+            now: { TestDependencies.now },
+            diagnostics: .silent,
+            authorization: { access.status }
+        )
         let initial = try await places.currentPoint(refresh: false)
         XCTAssertEqual(initial, point)
         access.status = .denied
@@ -159,10 +170,13 @@ final class LocationAuthorizationTests: XCTestCase {
         -> WeatherViewModel
     {
         WeatherViewModel(
-            target: target, weather: weather, locate: access.acquire,
-            cachedName: { _, _ in nil }, lookup: { _, _ in nil }, policy: .standard,
-            now: { TestDependencies.now }, sleep: { _ in throw CancellationError() },
-            authorization: { access.status })
+            target: target,
+            weather: weather,
+            deviceLocation: TestDeviceLocation(status: { access.status }, acquire: access.acquire),
+            policy: .standard,
+            now: { TestDependencies.now },
+            sleep: { _ in throw CancellationError() }
+        )
     }
 }
 

@@ -84,12 +84,15 @@ struct WeatherArt: View {
     let name: String
     let size: CGFloat
     var body: some View {
-        Image(decorative: name).resizable().scaledToFit().frame(width: size, height: size)
+        Image(decorative: name)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
     }
 }
 
 #if DEBUG
-    private struct WeatherArt_Previews: PreviewProvider {
+    struct WeatherArt_Previews: PreviewProvider {
         static var previews: some View {
             WeatherArt(name: WeatherAsset.sun, size: 36)
                 .padding(AppSpacing.large)

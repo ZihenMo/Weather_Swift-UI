@@ -75,11 +75,20 @@ final class RecoveryAndCacheTests: XCTestCase {
         var clock = TestDependencies.now
         let response = try TestDependencies.response()
         let writer = WeatherRepository(
-            fetch: { _ in response }, cache: store, policy: .standard, now: { clock }, diagnostics: .silent)
+            fetch: { _ in response },
+            cache: store,
+            policy: .standard,
+            now: { clock },
+            diagnostics: .silent
+        )
         _ = try await writer.load(at: point)
         let reader = WeatherRepository(
-            fetch: { _ in throw URLError(.notConnectedToInternet) }, cache: store,
-            policy: .standard, now: { clock }, diagnostics: .silent)
+            fetch: { _ in throw URLError(.notConnectedToInternet) },
+            cache: store,
+            policy: .standard,
+            now: { clock },
+            diagnostics: .silent
+        )
         let cached = await reader.cached(at: point)
         XCTAssertEqual(cached?.forecast.temperature, 20)
         XCTAssertEqual(cached?.fetchedAt, TestDependencies.now)
@@ -91,14 +100,24 @@ final class RecoveryAndCacheTests: XCTestCase {
     /// 定位被拒绝时不得继续展示历史定位天气，即使恢复的快照仍在有效期内。
     func testDeniedLocationClearsPreviousLocationSnapshot() async throws {
         let snapshot = ForecastSnapshot(
-            point: point, forecast: try WeatherRepository.map(TestDependencies.response()),
-            fetchedAt: TestDependencies.now)
+            point: point,
+            forecast: try WeatherRepository.map(TestDependencies.response()),
+            fetchedAt: TestDependencies.now
+        )
         let weather = WeatherRepository(
-            fetch: { _ in throw URLError(.notConnectedToInternet) }, cache: MemoryForecastStore([snapshot]),
-            policy: .standard, now: { TestDependencies.now }, diagnostics: .silent)
+            fetch: { _ in throw URLError(.notConnectedToInternet) },
+            cache: MemoryForecastStore([snapshot]),
+            policy: .standard,
+            now: { TestDependencies.now },
+            diagnostics: .silent
+        )
         let model = TestDependencies.model(
-            target: .device, weather: weather,
-            locate: { _ in throw LocationProblem.denied }, cachedName: { _, _ in nil }, lookup: { _, _ in nil })
+            target: .device,
+            weather: weather,
+            locate: { _ in throw LocationProblem.denied },
+            cachedName: { _, _ in nil },
+            lookup: { _, _ in nil }
+        )
         model.restoreDevicePoint(point)
         await model.load(.device, language: "en", forceNetwork: true).value
         XCTAssertEqual(model.phase, .failed(.denied))
@@ -109,20 +128,29 @@ final class RecoveryAndCacheTests: XCTestCase {
     /// Fresh snapshots avoid automatic requests, while an explicit refresh always reaches the transport.
     func testManualRefreshBypassesFreshCache() async throws {
         let snapshot = ForecastSnapshot(
-            point: point, forecast: try WeatherRepository.map(TestDependencies.response()),
-            fetchedAt: TestDependencies.now)
+            point: point,
+            forecast: try WeatherRepository.map(TestDependencies.response()),
+            fetchedAt: TestDependencies.now
+        )
         var requests = 0
         let weather = WeatherRepository(
             fetch: { _ in
                 requests += 1
                 throw URLError(.notConnectedToInternet)
             },
-            cache: MemoryForecastStore([snapshot]), policy: .standard, now: { TestDependencies.now },
-            diagnostics: .silent)
+            cache: MemoryForecastStore([snapshot]),
+            policy: .standard,
+            now: { TestDependencies.now },
+            diagnostics: .silent
+        )
         let target = WeatherTarget.place(name: "City", region: "", point: point)
         let model = TestDependencies.model(
-            target: target, weather: weather, locate: { _ in throw LocationProblem.unavailable },
-            cachedName: { _, _ in nil }, lookup: { _, _ in nil })
+            target: target,
+            weather: weather,
+            locate: { _ in throw LocationProblem.unavailable },
+            cachedName: { _, _ in nil },
+            lookup: { _, _ in nil }
+        )
         await model.load(target, language: "en").value
         XCTAssertEqual(requests, 0)
         XCTAssertEqual(model.phase, .ready)

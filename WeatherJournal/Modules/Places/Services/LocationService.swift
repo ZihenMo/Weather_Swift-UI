@@ -28,8 +28,10 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     init(
         makeManager: @escaping @MainActor () -> CLLocationManager,
         geocode: @escaping (CLLocation, Locale) async throws -> [CLPlacemark],
-        policy: PlacesPolicy, now: @escaping () -> Date,
-        sleep: @escaping (UInt64) async throws -> Void, diagnostics: DiagnosticSink
+        policy: PlacesPolicy,
+        now: @escaping () -> Date,
+        sleep: @escaping (UInt64) async throws -> Void,
+        diagnostics: DiagnosticSink
     ) {
         self.makeManager = makeManager
         self.geocode = geocode

@@ -35,7 +35,9 @@ struct AppNotice<Actions: View>: View {
     }
 
     private var text: some View {
-        Text(message).appFont(.small).foregroundColor(AppColor.textPrimary)
+        Text(message)
+            .appFont(.small)
+            .foregroundColor(AppColor.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -46,13 +48,14 @@ extension AppNotice where Actions == EmptyView {
 }
 
 #if DEBUG
-    private struct AppNotice_Previews: PreviewProvider {
+    struct AppNotice_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 sample.previewDisplayName("通用提示")
                 sample.environment(\.dynamicTypeSize, .accessibility3).previewDisplayName("通用提示 · 大字号")
             }
-            .padding(AppSpacing.large).frame(width: JournalPreview.contentWidth)
+            .padding(AppSpacing.large)
+            .frame(width: JournalPreview.contentWidth)
             .journalPreview().previewLayout(.sizeThatFits)
         }
 

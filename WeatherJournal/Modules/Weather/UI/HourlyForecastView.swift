@@ -19,7 +19,8 @@ struct HourlyForecastView: View {
             }
             TemperatureTrend(hours: hours, minimum: minimum, maximum: maximum)
                 .frame(height: 44)
-                .padding(.top, AppSpacing.xSmall).padding(.bottom, AppSpacing.medium)
+                .padding(.top, AppSpacing.xSmall)
+                .padding(.bottom, AppSpacing.medium)
                 .accessibilityHidden(true)
             precipitationLabel
             precipitationRow
@@ -34,17 +35,24 @@ struct HourlyForecastView: View {
                 .appFont(.caption)
                 .foregroundColor(AppColor.textSecondary)
             WeatherArt(name: condition.art, size: 28)
-                .padding(.top, AppSpacing.small).padding(.bottom, AppSpacing.xSmall)
+                .padding(.top, AppSpacing.small)
+                .padding(.bottom, AppSpacing.xSmall)
             Text(verbatim: WeatherPresentation.degrees(hour.temperature))
                 .appFont(.large, weight: .medium)
         }
-        .frame(maxWidth: .infinity).monospacedDigit()
+        .frame(maxWidth: .infinity)
+        .monospacedDigit()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             Text(
                 verbatim: WeatherText.hourSummary.format(
-                    hour.time.clock, condition.label.string, WeatherPresentation.degrees(hour.temperature),
-                    precipitation)))
+                    hour.time.clock,
+                    condition.label.string,
+                    WeatherPresentation.degrees(hour.temperature),
+                    precipitation
+                )
+            )
+        )
     }
 
     private var precipitationLabel: some View {
@@ -56,7 +64,8 @@ struct HourlyForecastView: View {
                     .appFont(.caption)
                     .foregroundColor(AppColor.textSecondary)
             }
-            .padding(.top, AppSpacing.medium).padding(.bottom, AppSpacing.small)
+            .padding(.top, AppSpacing.medium)
+            .padding(.bottom, AppSpacing.small)
         }
         .accessibilityHidden(true)
     }
@@ -66,10 +75,13 @@ struct HourlyForecastView: View {
             ForEach(hours.indices, id: \.self) { index in
                 Text(
                     verbatim: WeatherPresentation.metric(
-                        hours[index].precipitationProbability, unit: WeatherFormat.percent)
+                        hours[index].precipitationProbability,
+                        unit: WeatherFormat.percent
+                    )
                 )
                 .appFont(.small)
-                .foregroundColor(AppColor.accent).monospacedDigit()
+                .foregroundColor(AppColor.accent)
+                .monospacedDigit()
                 .frame(maxWidth: .infinity)
             }
         }
@@ -104,18 +116,26 @@ private struct TemperatureTrend: View {
             context.fill(
                 area,
                 with: .linearGradient(
-                    Gradient(colors: [fillColor.opacity(0.48), fillColor.opacity(0.03)]), startPoint: .zero,
-                    endPoint: CGPoint(x: 0, y: size.height)))
+                    Gradient(colors: [fillColor.opacity(0.48), fillColor.opacity(0.03)]),
+                    startPoint: .zero,
+                    endPoint: CGPoint(x: 0, y: size.height)
+                )
+            )
             context.stroke(
-                line, with: .color(lineColor),
-                style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                line,
+                with: .color(lineColor),
+                style: StrokeStyle(lineWidth: 2, lineJoin: .round)
+            )
         }
         for point in points {
             let circle = Path(
                 ellipseIn: CGRect(
                     x: point.x - 2.5,
                     y: point.y - 2.5,
-                    width: 2.5 * 2, height: 2.5 * 2))
+                    width: 2.5 * 2,
+                    height: 2.5 * 2
+                )
+            )
             context.fill(circle, with: .color(AppColor.surface))
             context.stroke(circle, with: .color(lineColor), lineWidth: 1)
         }
@@ -140,7 +160,9 @@ private struct TemperatureTrend: View {
                 CGPoint(
                     x: (CGFloat(index) + 0.5) * size.width / CGFloat(hours.count),
                     y: size.height - 8 - CGFloat(fraction)
-                        * (size.height - 8 - 8)))
+                        * (size.height - 8 - 8)
+                )
+            )
         }
         if !current.isEmpty { result.append(current) }
         return result
@@ -149,13 +171,15 @@ private struct TemperatureTrend: View {
 
 #if DEBUG
     @MainActor
-    private struct HourlyForecastView_Previews: PreviewProvider {
+    struct HourlyForecastView_Previews: PreviewProvider {
         static var previews: some View {
             HourlyForecastView(
-                hours: WeatherPreviewData.hours, minimum: WeatherPreviewData.day.low,
+                hours: WeatherPreviewData.hours,
+                minimum: WeatherPreviewData.day.low,
                 maximum: WeatherPreviewData.day.high
             )
-            .padding(AppSpacing.medium).frame(width: JournalPreview.contentWidth)
+            .padding(AppSpacing.medium)
+            .frame(width: JournalPreview.contentWidth)
             .journalPreview().previewLayout(.sizeThatFits).previewDisplayName("逐小时 · 含缺失指标")
         }
     }

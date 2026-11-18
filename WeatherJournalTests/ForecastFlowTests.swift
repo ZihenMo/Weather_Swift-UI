@@ -35,8 +35,12 @@ final class ForecastFlowTests: XCTestCase {
             return new
         }
         let model = TestDependencies.model(
-            target: .device, weather: repo, locate: { [device] _ in device },
-            cachedName: { _, _ in nil }, lookup: { _, _ in nil })
+            target: .device,
+            weather: repo,
+            locate: { [device] _ in device },
+            cachedName: { _, _ in nil },
+            lookup: { _, _ in nil }
+        )
         let first = model.load(.device, language: "en")
         await fulfillment(of: [started], timeout: 2)
         let selection = WeatherTarget.place(name: "Shanghai", region: "CN", point: city)
@@ -64,10 +68,16 @@ final class ForecastFlowTests: XCTestCase {
             resolve: { _, language in
                 lookups.append(language)
                 return language == "en" ? await gate.wait() : "九龍城"
-            }, find: { _, _ in [] })
+            },
+            find: { _, _ in [] }
+        )
         let model = TestDependencies.model(
-            target: .device, weather: TestDependencies.weather { _ in response },
-            locate: places.currentPoint, cachedName: places.cachedName, lookup: places.name)
+            target: .device,
+            weather: TestDependencies.weather { _ in response },
+            locate: places.currentPoint,
+            cachedName: places.cachedName,
+            lookup: places.name
+        )
         let initialLoad = model.load(.device, language: "en")
         await fulfillment(of: [started], timeout: 2)
         await model.load(.place(name: "Shanghai", region: "CN", point: city), language: "en").value

@@ -14,9 +14,12 @@ final class ContractTests: XCTestCase {
             transport: HTTPTransport { request in
                 captured = request
                 let response = try XCTUnwrap(
-                    HTTPURLResponse(url: endpoint, statusCode: 200, httpVersion: nil, headerFields: nil))
+                    HTTPURLResponse(url: endpoint, statusCode: 200, httpVersion: nil, headerFields: nil)
+                )
                 return (Data("{\"value\":1}".utf8), response)
-            }, diagnostics: .silent)
+            },
+            diagnostics: .silent
+        )
         let _: Reply = try await client.get(endpoint, query: [URLQueryItem(name: "name", value: "A+B")])
         let url = try XCTUnwrap(captured?.url)
         XCTAssertEqual(url.host, "fixture.example.test")
@@ -31,9 +34,12 @@ final class ContractTests: XCTestCase {
         let client = OpenMeteoClient(
             transport: HTTPTransport { _ in
                 let response = try XCTUnwrap(
-                    HTTPURLResponse(url: endpoint, statusCode: 429, httpVersion: nil, headerFields: nil))
+                    HTTPURLResponse(url: endpoint, statusCode: 429, httpVersion: nil, headerFields: nil)
+                )
                 return (Data("{\"reason\":\"quota\"}".utf8), response)
-            }, diagnostics: .silent)
+            },
+            diagnostics: .silent
+        )
         do {
             let _: Reply = try await client.get(endpoint, query: [])
             XCTFail("HTTP failure must not decode as a successful reply")

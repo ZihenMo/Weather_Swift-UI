@@ -26,7 +26,8 @@ struct DayDetailView: View {
                 navigationHeader.padding(.bottom, AppSpacing.small)
                 dailySummary
                 AppSectionTitle(WeatherText.hourly.value)
-                    .padding(.top, AppSpacing.large).padding(.bottom, AppSpacing.small)
+                    .padding(.top, AppSpacing.large)
+                    .padding(.bottom, AppSpacing.small)
 
                 hourlySection
             }
@@ -36,7 +37,8 @@ struct DayDetailView: View {
                         .onChange(of: geometry.size.width) { availableWidth = $0 }
                 }
             }
-            .padding(.horizontal, AppSpacing.large).padding(.bottom, AppSpacing.large)
+            .padding(.horizontal, AppSpacing.large)
+            .padding(.bottom, AppSpacing.large)
         }
         .background(AppColor.background.ignoresSafeArea()).navigationBarHidden(true)
     }
@@ -50,7 +52,8 @@ struct DayDetailView: View {
         } else {
             HStack(spacing: AppSpacing.small) {
                 backButton.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                navigationTitle.lineLimit(1).minimumScaleFactor(0.8)
+                navigationTitle.lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .layoutPriority(-1)
                     .frame(minWidth: 0, maxWidth: .infinity)
                 Color.clear.frame(minWidth: 0, maxWidth: .infinity)
@@ -104,7 +107,8 @@ struct DayDetailView: View {
             }
         }
         .foregroundColor(AppColor.textOnAccent)
-        .padding(.vertical, AppSpacing.large).padding(.horizontal, 20)
+        .padding(.vertical, AppSpacing.large)
+        .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(summaryGradient, in: RoundedRectangle(cornerRadius: AppRadius.large))
     }
@@ -127,7 +131,8 @@ struct DayDetailView: View {
 
     private func extreme(_ title: LocalizedText, _ temperature: Double?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title.value).appFont(.caption)
+            Text(title.value)
+                .appFont(.caption)
                 .foregroundColor(AppColor.textOnAccent)
             Text(verbatim: WeatherPresentation.degrees(temperature))
                 .font(.system(size: extremeSize, weight: .medium))
@@ -142,7 +147,9 @@ struct DayDetailView: View {
                 Color(red: 49 / 255, green: 91 / 255, blue: 120 / 255),
                 Color(red: 102 / 255, green: 137 / 255, blue: 154 / 255),
             ],
-            startPoint: .topLeading, endPoint: .bottomTrailing)
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 
     private var hourlySection: some View {
@@ -153,7 +160,8 @@ struct DayDetailView: View {
             }
             .monospacedDigit()
             .padding(.horizontal, AppSpacing.small)
-            .padding(.top, AppSpacing.medium).padding(.bottom, AppSpacing.large)
+            .padding(.top, AppSpacing.medium)
+            .padding(.bottom, AppSpacing.large)
         }
         .overlay(
             RoundedRectangle(cornerRadius: AppRadius.medium)
@@ -176,7 +184,8 @@ struct DayDetailView: View {
                 AppColor.fill,
                 in: RoundedRectangle(cornerRadius: AppRadius.small)
             )
-            .accessibilityElement(children: .contain).accessibilityLabel(Text(WeatherText.period.value))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(WeatherText.period.value))
         }
     }
 
@@ -186,7 +195,8 @@ struct DayDetailView: View {
         } label: {
             Text(title(value).value)
                 .appFont(
-                    .small, weight: period == value ? .semibold : .regular
+                    .small,
+                    weight: period == value ? .semibold : .regular
                 )
                 .foregroundColor(period == value ? AppColor.accent : AppColor.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -201,7 +211,8 @@ struct DayDetailView: View {
     @ViewBuilder private var hourlyContent: some View {
         let hours = forecast.hours(on: day.date, in: period)
         if hours.isEmpty {
-            Text(WeatherText.noHours.value).foregroundColor(AppColor.textSecondary)
+            Text(WeatherText.noHours.value)
+                .foregroundColor(AppColor.textSecondary)
         } else if dynamicTypeSize.isAccessibilitySize {
             ScrollView(.horizontal) {
                 HourlyForecastView(hours: hours, minimum: day.low, maximum: day.high)
@@ -224,7 +235,7 @@ struct DayDetailView: View {
 
 #if DEBUG
     @MainActor
-    private struct DayDetailView_Previews: PreviewProvider {
+    struct DayDetailView_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 scene.previewDisplayName("单日详情")
@@ -236,8 +247,10 @@ struct DayDetailView: View {
         private static var scene: some View {
             NavigationView {
                 DayDetailView(
-                    name: WeatherPreviewData.name, forecast: WeatherPreviewData.forecast,
-                    day: WeatherPreviewData.day)
+                    name: WeatherPreviewData.name,
+                    forecast: WeatherPreviewData.forecast,
+                    day: WeatherPreviewData.day
+                )
             }
             .navigationViewStyle(.stack)
         }

@@ -12,8 +12,10 @@ struct PlaceSearchView: View {
     let close: () -> Void
 
     init(
-        find: @escaping (String, String) async throws -> [Place], delay: UInt64,
-        sleep: @escaping (UInt64) async throws -> Void, preview: @escaping (Place) -> Void,
+        find: @escaping (String, String) async throws -> [Place],
+        delay: UInt64,
+        sleep: @escaping (UInt64) async throws -> Void,
+        preview: @escaping (Place) -> Void,
         close: @escaping () -> Void = {}
     ) {
         _model = StateObject(wrappedValue: PlaceSearchModel(find: find, delay: delay, sleep: sleep))
@@ -60,7 +62,8 @@ struct PlaceSearchView: View {
                 Button {
                     query = ""
                 } label: {
-                    Image(systemName: AppSymbol.clear).accessibilityLabel(Text(PlacesText.clearSearch.value))
+                    Image(systemName: AppSymbol.clear)
+                        .accessibilityLabel(Text(PlacesText.clearSearch.value))
                 }
                 .foregroundColor(AppColor.textSecondary)
             }
@@ -99,7 +102,9 @@ private struct PlaceSearchResults: View {
         case .idle:
             results(presets, title: PlacesText.examples.value)
         case .loading:
-            ProgressView(PlacesText.searching.value).frame(maxWidth: .infinity).padding(AppSpacing.large)
+            ProgressView(PlacesText.searching.value)
+                .frame(maxWidth: .infinity)
+                .padding(AppSpacing.large)
         case .failed:
             ScrollView { failureNotice }
         case .results(let items) where items.isEmpty:
@@ -153,16 +158,21 @@ private struct PlaceSearchResults: View {
 
 #if DEBUG
     @MainActor
-    private struct PlaceSearchView_Previews: PreviewProvider {
+    struct PlaceSearchView_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 PlaceSearchView(
-                    find: PlacesPreviewData.search, delay: PlacesPolicy.standard.searchDelayNanoseconds,
-                    sleep: { try await Task.sleep(nanoseconds: $0) }, preview: { _ in }
+                    find: PlacesPreviewData.search,
+                    delay: PlacesPolicy.standard.searchDelayNanoseconds,
+                    sleep: { try await Task.sleep(nanoseconds: $0) },
+                    preview: { _ in }
                 )
                 .previewDisplayName("搜索 · 预置地区")
                 PlaceSearchResults(
-                    state: .results(PlacesPreviewData.saved), presets: [], select: { _ in }, retry: {}
+                    state: .results(PlacesPreviewData.saved),
+                    presets: [],
+                    select: { _ in },
+                    retry: {}
                 )
                 .previewDisplayName("搜索结果")
                 PlaceSearchResults(state: .results([]), presets: [], select: { _ in }, retry: {})
@@ -170,8 +180,10 @@ private struct PlaceSearchResults: View {
                 PlaceSearchResults(state: .failed, presets: [], select: { _ in }, retry: {})
                     .previewLayout(.sizeThatFits).previewDisplayName("搜索 · 失败")
                 PlaceSearchView(
-                    find: PlacesPreviewData.search, delay: PlacesPolicy.standard.searchDelayNanoseconds,
-                    sleep: { try await Task.sleep(nanoseconds: $0) }, preview: { _ in }
+                    find: PlacesPreviewData.search,
+                    delay: PlacesPolicy.standard.searchDelayNanoseconds,
+                    sleep: { try await Task.sleep(nanoseconds: $0) },
+                    preview: { _ in }
                 )
                 .environment(\.dynamicTypeSize, .accessibility3).previewDisplayName("搜索 · 大字号")
             }

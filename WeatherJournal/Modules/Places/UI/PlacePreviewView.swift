@@ -37,7 +37,8 @@ struct PlacePreviewView<Content: View>: View {
         } else {
             HStack(spacing: AppSpacing.small) {
                 closeButton.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                title.lineLimit(1).minimumScaleFactor(0.8)
+                title.lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .layoutPriority(-1)
                     .frame(minWidth: 0, maxWidth: .infinity)
                 addButton.frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
@@ -98,13 +99,17 @@ struct PlacePreviewView<Content: View>: View {
 
 #if DEBUG
     @MainActor
-    private struct PlacePreviewView_Previews: PreviewProvider {
+    struct PlacePreviewView_Previews: PreviewProvider {
         static var previews: some View {
             PlacesPreviewScene { repository in
                 PlacePreviewView(
-                    repository: repository, place: PlacesPreviewData.candidate, close: {}, added: { _ in }
+                    repository: repository,
+                    place: PlacesPreviewData.candidate,
+                    close: {},
+                    added: { _ in }
                 ) {
-                    PlaceRow(place: PlacesPreviewData.candidate, showsChevron: false).padding(AppSpacing.large)
+                    PlaceRow(place: PlacesPreviewData.candidate, showsChevron: false)
+                        .padding(AppSpacing.large)
                 }
             }
             .previewDisplayName("候选概览 · 标题与收藏")

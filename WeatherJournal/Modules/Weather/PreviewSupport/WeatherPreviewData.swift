@@ -20,15 +20,29 @@
         static var response: ForecastResponse {
             ForecastResponse(
                 current: .init(
-                    time: dates[0] + "T08:00", temperature: 24, feelsLike: 26, humidity: 75, wind: 12, code: 2, isDay: 1
+                    time: dates[0] + "T08:00",
+                    temperature: 24,
+                    feelsLike: 26,
+                    humidity: 75,
+                    wind: 12,
+                    code: 2,
+                    isDay: 1
                 ),
                 daily: .init(
-                    time: dates, low: [20, 21, 22, 21, 20, 19, 20], high: [26, 27, 28, 26, 25, 24, 25],
-                    code: [2, 3, 61, 97, 2, 0, 1], sunset: dates.map { Optional($0 + "T17:40") }),
+                    time: dates,
+                    low: [20, 21, 22, 21, 20, 19, 20],
+                    high: [26, 27, 28, 26, 25, 24, 25],
+                    code: [2, 3, 61, 97, 2, 0, 1],
+                    sunset: dates.map { Optional($0 + "T17:40") }
+                ),
                 hourly: .init(
-                    time: hourTimes.map { dates[0] + "T" + $0 }, temperature: [22, 23, nil, 25, 24, 23],
-                    precipitationProbability: [10, 20, nil, 60, 40, 20], code: [1, 2, nil, 61, 3, 2],
-                    isDay: [1, 1, nil, 1, 1, 1]))
+                    time: hourTimes.map { dates[0] + "T" + $0 },
+                    temperature: [22, 23, nil, 25, 24, 23],
+                    precipitationProbability: [10, 20, nil, 60, 40, 20],
+                    code: [1, 2, nil, 61, 3, 2],
+                    isDay: [1, 1, nil, 1, 1, 1]
+                )
+            )
         }
 
         static var forecast: Forecast {
@@ -47,18 +61,31 @@
                     guard scenario == .ready else { throw URLError(.notConnectedToInternet) }
                     return response
                 },
-                cache: PreviewForecastStore(snapshots: snapshots), policy: .standard, now: { [now] in now },
+                cache: PreviewForecastStore(snapshots: snapshots),
+                policy: .standard,
+                now: { [now] in now },
                 diagnostics: .silent
             )
         }
 
         static func model(_ scenario: Scenario) -> WeatherViewModel {
             WeatherViewModel(
-                target: target, weather: repository(scenario), locate: { [point] _ in point },
-                cachedName: { [name] _, _ in name }, lookup: { [name] _, _ in name }, policy: .standard,
+                target: target,
+                weather: repository(scenario),
+                deviceLocation: PreviewDeviceLocation(),
+                policy: .standard,
                 now: { [now] in now },
-                sleep: { _ in throw CancellationError() })
+                sleep: { _ in throw CancellationError() }
+            )
         }
+    }
+
+    @MainActor
+    private struct PreviewDeviceLocation: WeatherDeviceLocation {
+        func locationAuthorization() -> LocationAuthorization { .authorized }
+        func currentPoint(refresh: Bool) async throws -> Coordinates { WeatherPreviewData.point }
+        func cachedName(at point: Coordinates, language: String) -> String? { WeatherPreviewData.name }
+        func name(at point: Coordinates, language: String) async -> String? { WeatherPreviewData.name }
     }
 
     private actor PreviewForecastStore: ForecastStore {
@@ -81,8 +108,11 @@
         var body: some View {
             NavigationView {
                 WeatherView(
-                    model: model, attributionURL: WeatherPreviewData.attributionURL, openPlaces: {},
-                    openDay: { _, _, _ in })
+                    model: model,
+                    attributionURL: WeatherPreviewData.attributionURL,
+                    openPlaces: {},
+                    openDay: { _, _, _ in }
+                )
             }
             .navigationViewStyle(.stack)
             .journalPreview()

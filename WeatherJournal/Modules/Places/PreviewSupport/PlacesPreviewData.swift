@@ -7,11 +7,23 @@
         enum Scenario: Equatable { case ready, empty, readFailure, writeFailure }
 
         static let city = Place(
-            id: 1, name: "九龍城", region: "香港", point: Coordinates(latitude: 22.33, longitude: 114.19))
+            id: 1,
+            name: "九龍城",
+            region: "香港",
+            point: Coordinates(latitude: 22.33, longitude: 114.19)
+        )
         static let anotherCity = Place(
-            id: 2, name: "上海", region: "中国", point: Coordinates(latitude: 31.23, longitude: 121.47))
+            id: 2,
+            name: "上海",
+            region: "中国",
+            point: Coordinates(latitude: 31.23, longitude: 121.47)
+        )
         static let candidate = Place(
-            id: 3, name: "深圳", region: "广东 · 中国", point: Coordinates(latitude: 22.54, longitude: 114.06))
+            id: 3,
+            name: "深圳",
+            region: "广东 · 中国",
+            point: Coordinates(latitude: 22.54, longitude: 114.06)
+        )
         static let saved = [city, anotherCity]
         static let now = Date(timeIntervalSince1970: 1_794_355_200)
 
@@ -19,9 +31,16 @@
             PlacesRepository(
                 store: PreviewPlaceStore(
                     values: scenario == .empty ? [] : saved,
-                    readFailure: scenario == .readFailure, writeFailure: scenario == .writeFailure),
-                acquire: { [city] in city.point }, resolve: { [city] _, _ in city.name }, find: search,
-                policy: .standard, now: { [now] in now }, diagnostics: .silent)
+                    readFailure: scenario == .readFailure,
+                    writeFailure: scenario == .writeFailure
+                ),
+                acquire: { [city] in city.point },
+                resolve: { [city] _, _ in city.name },
+                find: search,
+                policy: .standard,
+                now: { [now] in now },
+                diagnostics: .silent
+            )
         }
 
         static func search(_ query: String, language: String) async throws -> [Place] {

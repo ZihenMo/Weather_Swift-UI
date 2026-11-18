@@ -21,9 +21,11 @@ struct PlacesPersistenceNotice: View {
         if repository.recovery == .failed || repository.persistence == .unsaved {
             warning
         } else if repository.persistence == .saving {
-            ProgressView(PlacesText.saving.value).padding(AppSpacing.medium)
+            ProgressView(PlacesText.saving.value)
+                .padding(AppSpacing.medium)
         } else if repository.recovery == .loading {
-            ProgressView(PlacesText.loading.value).padding(AppSpacing.medium)
+            ProgressView(PlacesText.loading.value)
+                .padding(AppSpacing.medium)
         }
     }
 
@@ -36,7 +38,9 @@ struct PlacesPersistenceNotice: View {
     private var recoveryActions: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(
-                repository.recovery == .failed ? PlacesText.retryRead.value : PlacesText.retrySave.value, action: retry)
+                repository.recovery == .failed ? PlacesText.retryRead.value : PlacesText.retrySave.value,
+                action: retry
+            )
             if allowsRebuild, repository.recovery == .failed {
                 Button(PlacesText.rebuild.value, role: .destructive) { confirmingRebuild = true }
             }
@@ -50,7 +54,7 @@ struct PlacesPersistenceNotice: View {
 
 #if DEBUG
     @MainActor
-    private struct PlacesPersistenceNotice_Previews: PreviewProvider {
+    struct PlacesPersistenceNotice_Previews: PreviewProvider {
         static var previews: some View {
             Group {
                 PlacesPreviewScene(.readFailure) { repository in

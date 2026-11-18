@@ -40,11 +40,13 @@ final class SessionRepository {
     private let store: SelectionStore
     private let diagnostics: DiagnosticSink
     private var lastWrite: Task<Void, Never>?
+    /// 注入上次选择的存储和诊断出口。
     init(store: SelectionStore, diagnostics: DiagnosticSink) {
         self.store = store
         self.diagnostics = diagnostics
     }
 
+    /// 冷启动时恢复上次选择和设备坐标；读取失败时沿用当前会话状态。
     func restore() async {
         do {
             if let saved = try await store.read() {
@@ -53,14 +55,17 @@ final class SessionRepository {
             }
         } catch { diagnostics.record(.sessionRead, error) }
     }
+    /// 更新首页选中的天气目标，并将完整会话快照排入保存队列。
     func select(_ target: WeatherTarget) {
         self.target = target
         persist()
     }
+    /// 更新供下次启动恢复的设备坐标，传入 nil 时清除记录。
     func remember(_ point: Coordinates?) {
         devicePoint = point
         persist()
     }
+    /// 捕获当前目标与坐标，等待上一笔写入结束后保存，避免旧快照覆盖新选择。
     private func persist() {
         let value = SavedSelection(version: AppConstants.sessionVersion, target: target, devicePoint: devicePoint)
         let previous = lastWrite
